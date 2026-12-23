@@ -1,0 +1,25 @@
+:root {
+    --warna-utama: #d62828;
+    --warna-hover: #b51f1f;
+}
+
+/* Sentuhan warna tema Untag Sport pada tombol utama & navbar */
+.sb-topnav {
+    border-bottom: 3px solid var(--warna-utama);
+}
+
+.sb-sidenav-dark .sb-sidenav-menu .nav-link.active {
+    color: #fff;
+    border-left: 4px solid var(--warna-utama);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.btn-primary {
+    background-color: var(--warna-utama);
+    border-color: var(--warna-utama);
+}
+
+.btn-primary:hover {
+    background-color: var(--warna-hover);
+    border-color: var(--warna-hover);
+}
