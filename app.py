@@ -1,6 +1,12 @@
-from flask import Flask, render_template, request, redirect, url_for, abort
+
+import os
+from flask import Flask, flash, redirect, render_template, request, url_for, abort
+from forms import KontakPemesananForm, ProdukForm
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "untag-sport-pertemuan-12-secret")
+PESANAN_MASUK = []
+
 
 # Data username terdaftar untuk fitur /cek/<username>
 USERNAME_TERDAFTAR = ["admin", "david", "budi", "citra"]
@@ -28,19 +34,26 @@ def produk():
 
 @app.route("/tambah", methods=["GET", "POST"])
 def tambah():
-    if request.method == "POST":
-        id_baru = max((p["id"] for p in produk_list), default=0) + 1
-        produk_baru = {
-            "id": id_baru,
-            "kode": request.form["kode"],
-            "nama": request.form["nama"],
-            "kategori": request.form["kategori"],
-            "stok": int(request.form["stok"]),
-            "harga": int(request.form["harga"]),
-        }
-        produk_list.append(produk_baru)
+    form = ProdukForm()
+    if form.validate_on_submit():
+        next_id = max((p["id"] for p in produk_list), default=0) + 1
+        produk_list.append({
+            "id": next_id,
+            "kode": form.kode.data.strip().upper(),
+            "nama": form.nama.data.strip(),
+            "kategori": form.kategori.data,
+            "stok": form.stok.data,
+            "harga": form.harga.data,
+            "deskripsi": (form.deskripsi.data or "").strip(),
+        })
+        flash(f"Produk '{form.nama.data.strip()}' berhasil ditambahkan.", "success")
         return redirect(url_for("produk"))
-    return render_template("tambah.html")
+
+    if request.method == "POST":
+        flash("Periksa kembali input yang ditandai merah di bawah form.", "danger")
+
+    return render_template("tambah.html", form=form)
+
 
 @app.route("/profil")
 def profil():
@@ -62,7 +75,6 @@ def cek_username(username):
     tersedia = valid and u not in USERNAME_TERDAFTAR
     return render_template("cek.html", username=u, valid=valid, tersedia=tersedia)
 
-# 4. DYNAMIC ROUTE: /user/<username>
 # 4. DYNAMIC ROUTE: /user/<username>
 @app.route("/user/<username>")
 def profil_user(username):
@@ -89,11 +101,35 @@ def detail_produk(id):
 @app.errorhandler(404)
 def tidak_ditemukan(e):
     return (
-        "<h1>404 - Halaman Tidak Ditemukan</h1>"
-        "<p>Maaf, alamat atau produk Untag Sport yang kamu cari tidak ada.</p>"
-        f"<a href='{url_for('dashboard')}'>Kembali ke Beranda</a>",
+        "<h1>404 - CARI APA???</h1>"
+        "<p>Maaf, Puter balik kak, alamat atau produk Untag Sport yang kamu cari tidak ada.</p>"
+        f"<a href='{url_for('dashboard')}'>balik aja lah</a>",
         404,
     )
+@app.route("/kontak", methods=["GET", "POST"])
+def kontak():
+    form = KontakPemesananForm()
+    if form.validate_on_submit():
+        PESANAN_MASUK.append({
+            "nama": form.nama_pelanggan.data.strip(),
+            "email": form.email.data.strip(),
+            "produk": form.produk_diminati.data,
+            "jumlah": form.jumlah.data,
+            "catatan": form.catatan.data.strip(),
+        })
+        flash("Pesan/pemesanan Anda berhasil dikirim. Tim Untag Sport akan segera menghubungi.", "success")
+        return redirect(url_for("kontak"))
+
+    if request.method == "POST":
+        flash("Ada data yang belum valid. Silakan perbaiki di bawah field.", "warning")
+
+    return render_template("kontak.html", form=form, pesanan_masuk=PESANAN_MASUK)
+
+    if request.method == "POST":
+        flash("Periksa kembali input yang ditandai merah di bawah form.", "danger")
+
+    return render_template("tambah.html", form=form)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

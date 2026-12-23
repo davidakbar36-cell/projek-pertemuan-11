@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Kontak & Pemesanan{% endblock %}
+
+{% block content %}
+<h1 class="mt-4">Kontak & Pemesanan Untag Sport</h1>
+<ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Kontak & Pemesanan</li>
+</ol>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-paper-plane me-1"></i> Form Pemesanan / Pertanyaan Publik
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('kontak') }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.nama_pelanggan.label(class="form-label") }}
+                        {{ form.nama_pelanggan(class="form-control" + (" is-invalid" if form.nama_pelanggan.errors else "")) }}
+                        {% for err in form.nama_pelanggan.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="nama@email.com") }}
+                        {% for err in form.email.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            {{ form.produk_diminati.label(class="form-label") }}
+                            {{ form.produk_diminati(class="form-select" + (" is-invalid" if form.produk_diminati.errors else "")) }}
+                            {% for err in form.produk_diminati.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.jumlah.label(class="form-label") }}
+                            {{ form.jumlah(class="form-control" + (" is-invalid" if form.jumlah.errors else "")) }}
+                            {% for err in form.jumlah.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.catatan.label(class="form-label") }}
+                        {{ form.catatan(class="form-control" + (" is-invalid" if form.catatan.errors else ""), rows="3") }}
+                        {% for err in form.catatan.errors %}
+                     <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary") }}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-inbox me-1"></i> Riwayat Masuk Sesi Ini ({{ pesanan_masuk | length }})
+            </div>
+            <div class="card-body">
+                {% for item in pesanan_masuk %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="fw-bold">{{ item.nama }} ({{ item.jumlah }}x)</div>
+                        <div class="small text-muted">{{ item.email }} — {{ item.produk }}</div>
+                        <div class="small mt-1">{{ item.catatan }}</div>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Belum ada pesan atau pemesanan masuk.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

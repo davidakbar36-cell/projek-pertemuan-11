@@ -12,50 +12,62 @@
 
 <div class="card mb-4">
     <div class="card-header">
-        <i class="fas fa-plus-circle me-1"></i>
-        Formulir Input Produk Untag Sport
+        <i class="fas fa-plus-circle me-1"></i> Formulir Input Produk (Flask-WTF)
     </div>
     <div class="card-body">
-        <form method="POST" action="{{ url_for('tambah') }}">
+        <form method="POST" action="{{ url_for('tambah') }}" novalidate>
+            {{ form.hidden_tag() }}
+
             <div class="row mb-3">
                 <div class="col-md-4">
-                    <label for="kode" class="form-label">Kode Produk</label>
-                    <input type="text" class="form-control" id="kode" name="kode" placeholder="Contoh: PRD-07" required>
+                    {{ form.kode.label(class="form-label") }}
+                    {{ form.kode(class="form-control" + (" is-invalid" if form.kode.errors else ""), placeholder="PRD-07") }}
+                    {% for err in form.kode.errors %}
+                        <div class="invalid-feedback">{{ err }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-8">
-                    <label for="nama" class="form-label">Nama Produk</label>
-                    <input type="text" class="form-control" id="nama" name="nama" placeholder="Contoh: Sepatu Futsal Speed" required>
+                    {{ form.nama.label(class="form-label") }}
+                    {{ form.nama(class="form-control" + (" is-invalid" if form.nama.errors else ""), placeholder="Sepatu Futsal Speed") }}
+                    {% for err in form.nama.errors %}
+                        <div class="invalid-feedback">{{ err }}</div>
+                    {% endfor %}
                 </div>
             </div>
+
             <div class="row mb-3">
                 <div class="col-md-4">
-                    <label for="kategori" class="form-label">Kategori</label>
-                    <select class="form-select" id="kategori" name="kategori" required>
-                        <option value="" selected disabled>-- Pilih Kategori --</option>
-                        <option value="Running">Running</option>
-                        <option value="Apparel">Apparel</option>
-                        <option value="Badminton">Badminton</option>
-                        <option value="Futsal">Futsal</option>
-                        <option value="Fitness">Fitness</option>
-                        <option value="Aksesoris">Aksesoris</option>
-                    </select>
+                    {{ form.kategori.label(class="form-label") }}
+                    {{ form.kategori(class="form-select" + (" is-invalid" if form.kategori.errors else "")) }}
+                    {% for err in form.kategori.errors %}
+                        <div class="invalid-feedback">{{ err }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-4">
-                    <label for="stok" class="form-label">Jumlah Stok</label>
-                    <input type="number" class="form-control" id="stok" name="stok" min="0" placeholder="Contoh: 20" required>
+                    {{ form.stok.label(class="form-label") }}
+                    {{ form.stok(class="form-control" + (" is-invalid" if form.stok.errors else ""), placeholder="20") }}
+                    {% for err in form.stok.errors %}
+                        <div class="invalid-feedback">{{ err }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-4">
-                    <label for="harga" class="form-label">Harga (Rp)</label>
-                    <input type="number" class="form-control" id="harga" name="harga" min="1" placeholder="Contoh: 350000" required>
+                    {{ form.harga.label(class="form-label") }}
+                    {{ form.harga(class="form-control" + (" is-invalid" if form.harga.errors else ""), placeholder="350000") }}
+                    {% for err in form.harga.errors %}
+                        <div class="invalid-feedback">{{ err }}</div>
+                    {% endfor %}
                 </div>
             </div>
+
             <div class="mb-3">
-                <label for="deskripsi" class="form-label">Deskripsi Produk</label>
-                <textarea class="form-control" id="deskripsi" name="deskripsi" rows="3" placeholder="Tuliskan detail bahan, ukuran, atau keunggulan produk..."></textarea>
+                {{ form.deskripsi.label(class="form-label") }}
+                {{ form.deskripsi(class="form-control" + (" is-invalid" if form.deskripsi.errors else ""), rows="3", placeholder="Detail bahan, ukuran, atau keunggulan...") }}
+                {% for err in form.deskripsi.errors %}
+                    <div class="invalid-feedback">{{ err }}</div>
+                {% endfor %}
             </div>
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save me-1"></i> Simpan Produk
-            </button>
+
+            {{ form.submit(class="btn btn-primary") }}
             <a href="{{ url_for('produk') }}" class="btn btn-secondary">Batal</a>
         </form>
     </div>
